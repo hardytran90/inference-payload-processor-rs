@@ -1,0 +1,9 @@
+[package]
+name = "ipp-plugins"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ipp-framework = { path = "../framework" }
+serde_json.workspace = true
