@@ -19,7 +19,7 @@ The benchmark uses **Anthropic translation** — the heaviest provider, requirin
 - **Cluster**: OpenShift on AWS (us-east-2), single node
 - **Upstream simulator**: llm-katan echo server (simulates AI provider responses)
 - **Gateway**: Dedicated Envoy Gateway with `BUFFERED` ext_proc mode
-- **Load generator**: [`wrk2`](https://github.com/giltene/wrk2) (corrects for coordinated omission) running on an EC2 t3.medium in the same AWS region — 2.7ms connect time to the gateway ELB
+- **Load generator**: [`work2`](https://github.com/giltene/work2) (corrects for coordinated omission) running on an EC2 t3.medium in the same AWS region — 2.7ms connect time to the gateway ELB
 - **Rate**: Constant 100 req/s for 60 seconds
 - **All logging and tracing disabled** on both Go and Rust for fair comparison
 - **CPU/Memory**: Measured via `kubectl top pods` during sustained load
@@ -51,7 +51,7 @@ Rust's `serde_json::Value` allocations are freed immediately when they leave sco
 
 ### Why latency is better at the tail (p99+)
 
-Go's garbage collector causes occasional Stop-The-World pauses (~1-10ms) that show up as tail latency spikes. `wrk2`'s coordinated omission correction ensures these pauses are accurately reflected in the latency percentiles. Rust has no GC, so latency is deterministic.
+Go's garbage collector causes occasional Stop-The-World pauses (~1-10ms) that show up as tail latency spikes. `work2`'s coordinated omission correction ensures these pauses are accurately reflected in the latency percentiles. Rust has no GC, so latency is deterministic.
 
 ## Reproducing
 
@@ -60,8 +60,8 @@ Go's garbage collector causes occasional Stop-The-World pauses (~1-10ms) that sh
 cd crates/server
 cargo run --release -- --grpc-port 9004 --vertex-project test --vertex-location us-central1 --vertex-endpoint openapi
 
-# Run wrk2 (from same region as cluster for stable results)
-wrk2 -t2 -c10 -d60s -R100 --latency \
+# Run work2 (from same region as cluster for stable results)
+work2 -t2 -c10 -d60s -R100 --latency \
   -s post.lua \
   http://<gateway-elb>/v1/chat/completions
 ```
